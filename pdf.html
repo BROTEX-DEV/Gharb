@@ -37,7 +37,35 @@ button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(920px,100
 </section>
 <footer>ساخته‌شدن PDF به اتصال اینترنت برای بارگذاری کتابخانه تبدیل نیاز دارد؛ خود تصاویر از دستگاه خارج نمی‌شوند.</footer>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script>
+let pdfLibraryPromise=null;
+function ensureJsPDF(){
+ if(window.jspdf?.jsPDF)return Promise.resolve();
+ if(pdfLibraryPromise)return pdfLibraryPromise;
+ const sources=[
+  'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js',
+  'https://unpkg.com/jspdf@2.5.2/dist/jspdf.umd.min.js'
+ ];
+ pdfLibraryPromise=(async()=>{
+  for(const src of sources){
+   try{
+    await new Promise((resolve,reject)=>{
+     const script=document.createElement('script');
+     const timer=setTimeout(()=>{script.remove();reject(new Error('timeout'))},12000);
+     script.src=src;script.async=true;
+     script.onload=()=>{clearTimeout(timer);window.jspdf?.jsPDF?resolve():reject(new Error('library unavailable'))};
+     script.onerror=()=>{clearTimeout(timer);script.remove();reject(new Error('network error'))};
+     document.head.appendChild(script);
+    });
+    return;
+   }catch(e){continue}
+  }
+  throw new Error('اتصال به منابع کتابخانه PDF برقرار نشد. اینترنت را بررسی کن و دوباره بزن.');
+ })().catch(err=>{pdfLibraryPromise=null;throw err});
+ return pdfLibraryPromise;
+}
+</script>
 <script>
 const $=id=>document.getElementById(id);
 let images=[], clicks=0, busy=false;
@@ -89,9 +117,12 @@ $('make').onclick=async()=>{
  clicks++;
  if(clicks>=5){const total=Number(localStorage.getItem('localPdfMade')||0);$('total').textContent=fmt(total);$('stats').classList.add('show')}
  if(!images.length||busy)return;
- if(!window.jspdf){showNotice('کتابخانه PDF بارگذاری نشد؛ اتصال اینترنت را بررسی و دوباره تلاش کن.');return}
- busy=true;$('make').textContent='در حال ساخت…';$('make').disabled=true;hideNotice();
+ busy=true;$('make').textContent='در حال آماده‌سازی…';$('make').disabled=true;hideNotice();
  try{
+  showNotice('در حال بارگذاری کتابخانه PDF…');
+  await ensureJsPDF();
+  hideNotice();
+  $('make').textContent='در حال ساخت…';
   const {jsPDF}=window.jspdf;let doc=null;
   for(let i=0;i<images.length;i++){
    const im=await imageData(images[i]);
