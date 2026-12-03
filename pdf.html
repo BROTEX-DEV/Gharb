@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0d">
+<title>تبدیل تصویر به PDF</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+:root{color-scheme:dark;--bg:#090a0d;--panel:#111319;--panel2:#171a22;--line:#292d38;--text:#f4f5f7;--muted:#9298a6;--accent:#f4f5f7;--blue:#8ea7ff;--danger:#ff7777}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#242a3b 0,transparent 55%),var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(920px,100%);margin:auto;padding:34px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:42px}.mark{width:42px;height:42px;border:1px solid #444b5c;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#272c39,#111319);font-size:20px}.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:7px 12px}.hero{text-align:center;margin-bottom:30px}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--blue);font-weight:700}.hero h1{font-size:clamp(28px,6vw,43px);margin:12px 0 8px;letter-spacing:-1.5px}.hero p{margin:0;color:var(--muted);font-size:14px}.panel{background:linear-gradient(160deg,#151820,#101218);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 24px 80px #0005}.drop{border:1.5px dashed #414858;border-radius:18px;padding:34px 16px;text-align:center;background:linear-gradient(140deg,#191e29,#12151c);transition:.2s}.drop.drag{border-color:var(--blue);background:#1b2233}.upload-icon{width:54px;height:54px;border-radius:18px;background:#252b3a;display:grid;place-items:center;margin:0 auto 13px;font-size:25px}.drop strong{display:block;font-size:16px}.drop small{display:block;color:var(--muted);margin:6px 0 17px}.primary,.secondary,.smallbtn{border:0;border-radius:12px;padding:12px 18px;font-weight:800}.primary{background:#f1f3f8;color:#101116;box-shadow:0 6px 22px #fff2}.primary:disabled{opacity:.35;cursor:not-allowed}.secondary{background:#242936;color:#e8ebf3;border:1px solid #353c4c}.toolbar{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 12px;gap:10px}.toolbar h2{font-size:15px;margin:0}.count{font-size:12px;color:var(--muted)}.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:12px}.empty{border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}.item{background:#191d26;border:1px solid #2b303c;border-radius:15px;padding:8px;min-width:0}.thumb{height:115px;border-radius:10px;background:#0d0f14;display:grid;place-items:center;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:contain}.fname{font-size:11px;color:#d9dce4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:8px 2px}.item-actions{display:flex;gap:5px}.smallbtn{flex:1;padding:7px 0;background:#292e3a;color:#e7eaf0;font-size:12px}.smallbtn.remove{color:#ff9999}.settings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.field{background:#171b24;border:1px solid #2b303c;border-radius:13px;padding:10px 12px}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.field select{width:100%;border:0;outline:0;background:transparent;color:var(--text);font-size:13px}.field option{background:#171b24}.actions{display:flex;gap:10px;margin-top:18px}.actions button{flex:1}.hint{font-size:11px;color:var(--muted);text-align:center;line-height:1.9;margin:15px 0 0}.notice{display:none;margin-top:15px;border:1px solid #394765;background:#171e2e;border-radius:13px;padding:13px;color:#dce4ff;font-size:13px;text-align:center}.notice.show{display:block}.stats{display:none;margin-top:12px;border:1px solid #3b465f;background:linear-gradient(135deg,#1d2638,#151a25);border-radius:16px;padding:17px;text-align:center}.stats.show{display:block;animation:pop .25s ease}.stats b{font-size:30px;display:block;color:#fff}.stats span{font-size:12px;color:#b9c5e2}@keyframes pop{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}footer{text-align:center;color:#646b79;font-size:11px;margin-top:22px}
+@media(max-width:600px){.wrap{padding:22px 14px 40px}.top{margin-bottom:30px}.panel{padding:13px;border-radius:20px}.settings{grid-template-columns:1fr 1fr}.settings .field:last-child{grid-column:1/-1}.actions{flex-direction:column}.files{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="mark">▧</div><div class="tag">پردازش محلی · بدون آپلود</div></header>
+<section class="hero"><div class="eyebrow">IMAGE CONVERTER</div><h1>تصاویرت، یک PDF</h1><p>چند تصویر را انتخاب کن، مرتب کن و در چند ثانیه PDF بگیر.</p></section>
+<section class="panel">
+<div class="drop" id="drop">
+<div class="upload-icon">⇧</div><strong>تصاویرت را اینجا رها کن</strong><small>یا از حافظه دستگاه انتخاب کن · JPG، PNG، WEBP</small>
+<button class="secondary" id="pick">انتخاب تصاویر</button>
+<input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+</div>
+<div class="toolbar"><h2>صفحه‌های انتخاب‌شده</h2><span class="count" id="count">۰ تصویر</span></div>
+<div class="files" id="files"><div class="empty">هنوز تصویری انتخاب نکرده‌ای.</div></div>
+<div class="settings">
+<div class="field"><label for="paper">اندازه صفحه</label><select id="paper"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">اندازه تصویر</option></select></div>
+<div class="field"><label for="orientation">جهت صفحه</label><select id="orientation"><option value="auto">خودکار</option><option value="portrait">عمودی</option><option value="landscape">افقی</option></select></div>
+<div class="field"><label for="margin">حاشیه</label><select id="margin"><option value="8">معمولی</option><option value="0">بدون حاشیه</option><option value="16">زیاد</option></select></div>
+</div>
+<div class="actions"><button class="primary" id="make" disabled>ساخت فایل PDF <span>↗</span></button><button class="secondary" id="clear">پاک کردن همه</button></div>
+<div class="notice" id="notice" role="status"></div>
+<div class="stats" id="stats"><b id="total">۰</b><span>تعداد کل فایل‌های PDF ساخته‌شده در این مرورگر</span></div>
+<p class="hint">فایل‌ها فقط در همین دستگاه پردازش می‌شوند و به هیچ سروری فرستاده نمی‌شوند. شمارنده نیز فقط روی همین مرورگر ذخیره می‌شود.</p>
+</section>
+<footer>ساخته‌شدن PDF به اتصال اینترنت برای بارگذاری کتابخانه تبدیل نیاز دارد؛ خود تصاویر از دستگاه خارج نمی‌شوند.</footer>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let images=[], clicks=0, busy=false;
+const fmt=n=>new Intl.NumberFormat('fa-IR').format(n);
+function showNotice(msg){$('notice').textContent=msg;$('notice').classList.add('show')}
+function hideNotice(){$('notice').classList.remove('show')}
+function render(){
+ $('count').textContent=fmt(images.length)+' تصویر';
+ $('make').disabled=!images.length||busy;
+ if(!images.length){$('files').innerHTML='<div class="empty">هنوز تصویری انتخاب نکرده‌ای.</div>';return}
+ $('files').innerHTML='';
+ images.forEach((f,i)=>{
+  const card=document.createElement('div');card.className='item';
+  const thumb=document.createElement('div');thumb.className='thumb';
+  const img=document.createElement('img');img.src=f.url;img.alt='پیش‌نمایش تصویر '+(i+1);thumb.append(img);
+  const name=document.createElement('div');name.className='fname';name.textContent=(i+1)+'. '+f.file.name;name.title=f.file.name;
+  const actions=document.createElement('div');actions.className='item-actions';
+  const up=document.createElement('button');up.className='smallbtn';up.textContent='↑';up.title='انتقال به بالا';up.disabled=i===0;up.onclick=()=>move(i,-1);
+  const down=document.createElement('button');down.className='smallbtn';down.textContent='↓';down.title='انتقال به پایین';down.disabled=i===images.length-1;down.onclick=()=>move(i,1);
+  const del=document.createElement('button');del.className='smallbtn remove';del.textContent='×';del.title='حذف';del.onclick=()=>removeAt(i);
+  actions.append(up,down,del);card.append(thumb,name,actions);$('files').append(card);
+ });
+}
+function addFiles(list){
+ const valid=[...list].filter(f=>f.type.startsWith('image/'));
+ if(!valid.length){showNotice('لطفاً فایل تصویری معتبر انتخاب کن.');return}
+ valid.forEach(file=>images.push({file,url:URL.createObjectURL(file)}));
+ hideNotice();render();
+}
+function move(i,d){const j=i+d;if(j<0||j>=images.length)return;[images[i],images[j]]=[images[j],images[i]];render()}
+function removeAt(i){URL.revokeObjectURL(images[i].url);images.splice(i,1);render()}
+$('pick').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('clear').onclick=()=>{images.forEach(x=>URL.revokeObjectURL(x.url));images=[];render();hideNotice()};
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+async function imageData(entry){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();img.onload=()=>{
+   const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+   const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0);
+   resolve({data:c.toDataURL('image/jpeg',.94),w:c.width,h:c.height});
+  };img.onerror=()=>reject(new Error('خواندن یکی از تصاویر ممکن نشد.'));img.src=entry.url;
+ });
+}
+$('make').onclick=async()=>{
+ clicks++;
+ if(clicks>=5){const total=Number(localStorage.getItem('localPdfMade')||0);$('total').textContent=fmt(total);$('stats').classList.add('show')}
+ if(!images.length||busy)return;
+ if(!window.jspdf){showNotice('کتابخانه PDF بارگذاری نشد؛ اتصال اینترنت را بررسی و دوباره تلاش کن.');return}
+ busy=true;$('make').textContent='در حال ساخت…';$('make').disabled=true;hideNotice();
+ try{
+  const {jsPDF}=window.jspdf;let doc=null;
+  for(let i=0;i<images.length;i++){
+   const im=await imageData(images[i]);
+   const paper=$('paper').value, requested=$('orientation').value;
+   let orient=requested==='auto'?(im.w>im.h?'landscape':'portrait'):requested;
+   let format=paper==='fit'?[im.w*0.264583,im.h*0.264583]:paper;
+   if(paper!=='fit'&&requested==='auto')orient=im.w>im.h?'landscape':'portrait';
+   const page=paper==='fit'?(orient==='landscape'&&im.h>im.w?[format[1],format[0]]:orient==='portrait'&&im.w>im.h?[format[1],format[0]]:format):format;
+   if(!doc)doc=new jsPDF({orientation:orient,unit:'mm',format:page,compress:true});
+   else doc.addPage(page,orient);
+   const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),m=Number($('margin').value);
+   const maxW=Math.max(1,pw-2*m),maxH=Math.max(1,ph-2*m),scale=Math.min(maxW/im.w,maxH/im.h);
+   const w=im.w*scale,h=im.h*scale;doc.addImage(im.data,'JPEG',(pw-w)/2,(ph-h)/2,w,h,undefined,'FAST');
+  }
+  doc.save('images-to-pdf.pdf');
+  const total=Number(localStorage.getItem('localPdfMade')||0)+1;localStorage.setItem('localPdfMade',String(total));
+  if(clicks>=5)$('total').textContent=fmt(total);
+  showNotice('فایل PDF با موفقیت ساخته شد و دانلود آن آغاز شد.');
+ }catch(err){showNotice(err.message||'ساخت PDF انجام نشد. دوباره تلاش کن.')}
+ finally{busy=false;$('make').innerHTML='ساخت فایل PDF <span>↗</span>';$('make').disabled=!images.length}
+};
+render();
+</script>
+</body></html>
