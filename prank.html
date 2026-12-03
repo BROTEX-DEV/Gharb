@@ -4,34 +4,59 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOTEPAD PRANK | Gharb</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;overflow:hidden;background:linear-gradient(135deg,#0877b9,#064b91 55%,#032d65);font-family:Tahoma,Arial,sans-serif;color:#fff}
-.desktop{position:fixed;inset:0;padding:22px;overflow:hidden}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;text-shadow:0 2px 8px #001b}
-h1{font-size:clamp(23px,5vw,42px);margin:0}.sub{opacity:.85;margin-top:8px;font-size:13px}
-.counter{font-size:clamp(24px,6vw,48px);font-weight:bold;text-shadow:0 3px 12px #001b}
-.taskbar{position:fixed;bottom:0;left:0;right:0;height:48px;background:#101820eF;display:flex;align-items:center;padding:0 14px;gap:14px;z-index:10000}
-.start{background:#167cce;padding:9px 16px;border-radius:4px}.tasklabel{font-size:13px;opacity:.85}
-.window{position:absolute;width:min(330px,78vw);height:205px;background:#f4f4f4;color:#171717;border:1px solid #fff;box-shadow:0 8px 26px #0019;direction:ltr;animation:pop .18s ease-out both;overflow:hidden}
-.title{height:30px;background:#e8e8e8;display:flex;align-items:center;justify-content:space-between;padding:0 8px;font-size:12px}
-.title b{font-weight:500}.close{background:#e44;color:white;padding:3px 10px;border-radius:2px}
-textarea{display:block;width:100%;height:calc(100% - 30px);resize:none;border:0;outline:0;background:#fff;color:#222;padding:9px;font:13px Consolas,monospace}
-.panel{position:fixed;z-index:20000;inset:0;display:grid;place-items:center;background:#001b}
-.card{width:min(440px,90vw);background:#101820;border:1px solid #6abaff;border-radius:16px;padding:26px;text-align:center;box-shadow:0 20px 70px #0008}
-.card p{line-height:1.9;color:#d4eaff}.card button{border:0;border-radius:9px;padding:12px 22px;background:#1385d5;color:white;font-size:16px;font-weight:bold;cursor:pointer}
-.stop{position:fixed;z-index:30000;bottom:60px;left:14px;border:0;border-radius:9px;background:#c62828;color:white;padding:11px 16px;font-weight:bold;display:none}
-@keyframes pop{from{opacity:0;transform:scale(.75) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
-@media(prefers-reduced-motion:reduce){.window{animation:none}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Tahoma,Arial,sans-serif}
+body{background:linear-gradient(135deg,#0877b9,#064b91 55%,#032d65);color:#fff}
+header{position:fixed;z-index:2;top:15px;right:18px;left:18px;display:flex;justify-content:space-between;align-items:center;text-shadow:0 2px 8px #001b;pointer-events:none}
+h1{font-size:clamp(20px,4vw,36px);margin:0}.sub{font-size:12px;opacity:.85;margin-top:5px}
+#counter{font-size:clamp(19px,5vw,36px);font-weight:bold}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.taskbar{position:fixed;bottom:0;left:0;right:0;height:44px;background:#101820eF;display:flex;align-items:center;padding:0 14px;gap:14px;z-index:3;font-size:13px}
+.start{background:#167cce;padding:8px 14px;border-radius:4px}
+#stop{position:fixed;z-index:4;bottom:54px;left:12px;border:0;border-radius:9px;background:#c62828;color:white;padding:11px 16px;font-weight:bold}
+#status{position:fixed;z-index:3;bottom:55px;right:12px;background:#071b2ddd;padding:9px 12px;border-radius:8px;font-size:12px}
 </style></head>
 <body>
-<div class="desktop" id="desktop"><div class="top"><div><h1>NOTEPAD PRANK</h1><div class="sub">Gharb · شبیه‌ساز پنجره‌های ویندوز</div></div><div class="counter" id="counter">0 / 5000</div></div></div>
-<div class="taskbar"><span class="start">⊞ شروع</span><span class="tasklabel">NOTEPAD PRANK — شبیه‌سازی امن</span></div>
-<button class="stop" id="stop">توقف نمایش</button>
-<div class="panel" id="intro"><div class="card"><h2>😈 فضول‌گیر Notepad</h2><p>با شروع، ۵۰۰۰ پنجره مجازی به‌صورت نمایشی ظاهر می‌شوند. برای روان ماندن صفحه، فقط تعداد محدودی پنجره هم‌زمان روی صفحه ساخته می‌شود.</p><button id="start">شروع فضول‌گیری</button></div></div>
+<header><div><h1>NOTEPAD PRANK</h1><div class="sub">Gharb · شبیه‌ساز پنجره‌های ویندوز</div></div><div id="counter">0 / 5,000</div></header>
+<canvas id="screen"></canvas>
+<div id="status">در حال آماده‌سازی نمایش...</div>
+<div class="taskbar"><span class="start">⊞ شروع</span><span>NOTEPAD PRANK — شبیه‌سازی مرورگری</span></div>
+<button id="stop">توقف نمایش</button>
 <script>
-(()=>{const total=5000,limit=36,desktop=document.getElementById('desktop'),counter=document.getElementById('counter'),stop=document.getElementById('stop'),intro=document.getElementById('intro');let made=0,timer=null,active=true;
-function addWindow(){if(!active)return;const w=document.createElement('section');w.className='window';w.style.left=Math.max(0,Math.random()*(innerWidth-280))+'px';w.style.top=Math.max(65,Math.random()*(innerHeight-280))+'px';w.style.zIndex=String(2+made%limit);const title=document.createElement('div');title.className='title';const label=document.createElement('b');label.textContent='▣ Untitled - Notepad';const close=document.createElement('span');close.className='close';close.textContent='×';title.append(label,close);const area=document.createElement('textarea');area.readOnly=true;area.value='Windows Notepad\n\nSurprise! 😄\n\nاین فقط یک شوخی نمایشی در مرورگر است.';w.append(title,area);desktop.appendChild(w);if(desktop.querySelectorAll('.window').length>limit){desktop.querySelector('.window')?.remove()}made++;counter.textContent=made.toLocaleString('en-US')+' / 5,000';if(made>=total){clearInterval(timer);stop.textContent='تمام شد!';}}
-function begin(){intro.remove();stop.style.display='block';timer=setInterval(addWindow,35)}
-document.getElementById('start').addEventListener('click',begin);
-stop.addEventListener('click',()=>{active=false;clearInterval(timer);stop.style.display='none';const note=document.createElement('div');note.className='panel';note.innerHTML='<div class="card"><h2>نمایش متوقف شد ✋</h2><p>تعداد پنجره‌های شبیه‌سازی‌شده: '+made.toLocaleString('fa-IR')+'</p><button id="again">اجرای دوباره</button></div>';document.body.append(note);note.querySelector('#again').onclick=()=>location.reload()});
+(()=>{
+ const total=5000,canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
+ const counter=document.getElementById('counter'),status=document.getElementById('status'),stop=document.getElementById('stop');
+ let made=0,halted=false,raf=0,queue=0;
+ function resize(){
+  const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;
+  if(old.width&&old.height)old.getContext('2d').drawImage(canvas,0,0);
+  const dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,innerWidth,innerHeight);
+ }
+ function drawWindow(i){
+  const w=Math.min(300,innerWidth*.78),h=166;
+  const x=Math.random()*Math.max(1,innerWidth-w),y=58+Math.random()*Math.max(1,innerHeight-h-115);
+  ctx.save();ctx.shadowColor='#0019';ctx.shadowBlur=12;ctx.shadowOffsetY=4;
+  ctx.fillStyle='#f4f4f4';ctx.fillRect(x,y,w,h);ctx.shadowColor='transparent';
+  ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);
+  ctx.fillStyle='#e7e7e7';ctx.fillRect(x,y,w,27);
+  ctx.fillStyle='#222';ctx.font='12px Arial';ctx.textAlign='left';ctx.fillText('▣ Untitled - Notepad',x+9,y+18);
+  ctx.fillStyle='#df4545';ctx.fillRect(x+w-30,y,30,27);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='16px Arial';ctx.fillText('×',x+w-15,y+19);
+  ctx.fillStyle='#222';ctx.font='12px Consolas,monospace';ctx.textAlign='left';ctx.fillText('Surprise! 😄',x+10,y+49);
+  ctx.fillText('This is a virtual Notepad window.',x+10,y+69);
+  ctx.fillText('Window '+i.toLocaleString('en-US'),x+10,y+89);
+  ctx.restore();
+ }
+ function tick(){
+  if(halted)return;
+  let batch=0;while(queue>0&&batch<10&&made<total){made++;drawWindow(made);queue--;batch++;}
+  counter.textContent=made.toLocaleString('en-US')+' / 5,000';
+  if(made>=total){status.textContent='نمایش ۵۰۰۰ پنجره کامل شد!';return;}
+  if(!halted){queue=Math.min(queue+12,total-made);raf=requestAnimationFrame(tick);}
+ }
+ function start(){status.textContent='پنجره‌ها در حال باز شدن هستند...';queue=12;raf=requestAnimationFrame(tick);}
+ stop.addEventListener('click',()=>{halted=true;cancelAnimationFrame(raf);status.textContent='نمایش متوقف شد · '+made.toLocaleString('fa-IR')+' پنجره';stop.textContent='متوقف شد';stop.disabled=true;});
+ resize();addEventListener('resize',()=>{halted=true;cancelAnimationFrame(raf);status.textContent='برای ادامه صفحه را تازه‌سازی کنید';});
+ // شروع خودکار به محض باز شدن لینک
+ start();
 })();
 </script></body></html>
