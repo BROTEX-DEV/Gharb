@@ -1,62 +1,92 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOTEPAD PRANK | Gharb</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Tahoma,Arial,sans-serif}
 body{background:linear-gradient(135deg,#0877b9,#064b91 55%,#032d65);color:#fff}
-header{position:fixed;z-index:2;top:15px;right:18px;left:18px;display:flex;justify-content:space-between;align-items:center;text-shadow:0 2px 8px #001b;pointer-events:none}
+header{position:fixed;z-index:5;top:15px;right:18px;left:18px;display:flex;justify-content:space-between;align-items:center;text-shadow:0 2px 8px #001b;pointer-events:none}
 h1{font-size:clamp(20px,4vw,36px);margin:0}.sub{font-size:12px;opacity:.85;margin-top:5px}
 #counter{font-size:clamp(19px,5vw,36px);font-weight:bold}
-canvas{position:absolute;inset:0;width:100%;height:100%}
-.taskbar{position:fixed;bottom:0;left:0;right:0;height:44px;background:#101820eF;display:flex;align-items:center;padding:0 14px;gap:14px;z-index:3;font-size:13px}
+#screen{position:fixed;z-index:1;inset:0;width:100vw;height:100vh;display:block;pointer-events:none}
+.taskbar{position:fixed;bottom:0;left:0;right:0;height:44px;background:#101820ef;display:flex;align-items:center;padding:0 14px;gap:14px;z-index:6;font-size:13px}
 .start{background:#167cce;padding:8px 14px;border-radius:4px}
-#stop{position:fixed;z-index:4;bottom:54px;left:12px;border:0;border-radius:9px;background:#c62828;color:white;padding:11px 16px;font-weight:bold}
-#status{position:fixed;z-index:3;bottom:55px;right:12px;background:#071b2ddd;padding:9px 12px;border-radius:8px;font-size:12px}
-</style></head>
+#stop{position:fixed;z-index:7;bottom:54px;left:12px;border:0;border-radius:9px;background:#c62828;color:white;padding:11px 16px;font-weight:bold}
+#status{position:fixed;z-index:6;bottom:55px;right:12px;background:#071b2ddd;padding:9px 12px;border-radius:8px;font-size:12px}
+</style>
+</head>
 <body>
 <header><div><h1>NOTEPAD PRANK</h1><div class="sub">Gharb · شبیه‌ساز پنجره‌های ویندوز</div></div><div id="counter">0 / 5,000</div></header>
 <canvas id="screen"></canvas>
 <div id="status">در حال آماده‌سازی نمایش...</div>
 <div class="taskbar"><span class="start">⊞ شروع</span><span>NOTEPAD PRANK — شبیه‌سازی مرورگری</span></div>
-<button id="stop">توقف نمایش</button>
+<button id="stop" type="button">توقف نمایش</button>
 <script>
 (()=>{
- const total=5000,canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
- const counter=document.getElementById('counter'),status=document.getElementById('status'),stop=document.getElementById('stop');
- let made=0,halted=false,raf=0,queue=0;
- function resize(){
-  const old=document.createElement('canvas');old.width=canvas.width;old.height=canvas.height;
-  if(old.width&&old.height)old.getContext('2d').drawImage(canvas,0,0);
-  const dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);if(old.width&&old.height)ctx.drawImage(old,0,0,old.width,old.height,0,0,innerWidth,innerHeight);
- }
- function drawWindow(i){
-  const w=Math.min(300,innerWidth*.78),h=166;
-  const x=Math.random()*Math.max(1,innerWidth-w),y=58+Math.random()*Math.max(1,innerHeight-h-115);
-  ctx.save();ctx.shadowColor='#0019';ctx.shadowBlur=12;ctx.shadowOffsetY=4;
-  ctx.fillStyle='#f4f4f4';ctx.fillRect(x,y,w,h);ctx.shadowColor='transparent';
-  ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);
-  ctx.fillStyle='#e7e7e7';ctx.fillRect(x,y,w,27);
-  ctx.fillStyle='#222';ctx.font='12px Arial';ctx.textAlign='left';ctx.fillText('▣ Untitled - Notepad',x+9,y+18);
-  ctx.fillStyle='#df4545';ctx.fillRect(x+w-30,y,30,27);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='16px Arial';ctx.fillText('×',x+w-15,y+19);
-  ctx.fillStyle='#222';ctx.font='12px Consolas,monospace';ctx.textAlign='left';ctx.fillText('Surprise! 😄',x+10,y+49);
-  ctx.fillText('This is a virtual Notepad window.',x+10,y+69);
-  ctx.fillText('Window '+i.toLocaleString('en-US'),x+10,y+89);
-  ctx.restore();
- }
- function tick(){
-  if(halted)return;
-  let batch=0;while(queue>0&&batch<10&&made<total){made++;drawWindow(made);queue--;batch++;}
-  counter.textContent=made.toLocaleString('en-US')+' / 5,000';
-  if(made>=total){status.textContent='نمایش ۵۰۰۰ پنجره کامل شد!';return;}
-  if(!halted){queue=Math.min(queue+12,total-made);raf=requestAnimationFrame(tick);}
- }
- function start(){status.textContent='پنجره‌ها در حال باز شدن هستند...';queue=12;raf=requestAnimationFrame(tick);}
- stop.addEventListener('click',()=>{halted=true;cancelAnimationFrame(raf);status.textContent='نمایش متوقف شد · '+made.toLocaleString('fa-IR')+' پنجره';stop.textContent='متوقف شد';stop.disabled=true;});
- resize();addEventListener('resize',()=>{halted=true;cancelAnimationFrame(raf);status.textContent='برای ادامه صفحه را تازه‌سازی کنید';});
- // شروع خودکار به محض باز شدن لینک
- start();
+'use strict';
+const total=5000;
+const canvas=document.getElementById('screen');
+const ctx=canvas.getContext('2d');
+const counter=document.getElementById('counter');
+const status=document.getElementById('status');
+const stop=document.getElementById('stop');
+let made=0,halted=false,raf=0,dpr=1;
+if(!ctx){status.textContent='مرورگر از Canvas پشتیبانی نمی‌کند.';return;}
+function resize(){
+ dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.max(1,Math.floor(window.innerWidth*dpr));
+ canvas.height=Math.max(1,Math.floor(window.innerHeight*dpr));
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+function drawWindow(i){
+ const sw=window.innerWidth,sh=window.innerHeight;
+ const w=Math.min(300,Math.max(220,sw-24)),h=166;
+ const x=Math.random()*Math.max(1,sw-w);
+ const y=58+Math.random()*Math.max(1,sh-h-115);
+ ctx.save();
+ ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=12;ctx.shadowOffsetY=4;
+ ctx.fillStyle='#f4f4f4';ctx.fillRect(x,y,w,h);
+ ctx.shadowColor='transparent';
+ ctx.fillStyle='#e7e7e7';ctx.fillRect(x,y,w,27);
+ ctx.fillStyle='#222';ctx.font='12px Arial';ctx.textAlign='left';
+ ctx.fillText('Untitled - Notepad',x+9,y+18);
+ ctx.fillStyle='#df4545';ctx.fillRect(x+w-30,y,30,27);
+ ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='16px Arial';ctx.fillText('×',x+w-15,y+19);
+ ctx.fillStyle='#222';ctx.textAlign='left';ctx.font='12px monospace';
+ ctx.fillText('Surprise!',x+10,y+49);
+ ctx.fillText('This is a virtual Notepad window.',x+10,y+69);
+ ctx.fillText('Window '+i.toLocaleString('en-US'),x+10,y+89);
+ ctx.restore();
+}
+function frame(){
+ if(halted)return;
+ const batch=Math.min(10,total-made);
+ for(let i=0;i<batch;i++){made++;drawWindow(made);}
+ counter.textContent=made.toLocaleString('en-US')+' / 5,000';
+ if(made>=total){status.textContent='نمایش ۵۰۰۰ پنجره مجازی کامل شد!';return;}
+ status.textContent='در حال نمایش پنجره‌های مجازی...';
+ raf=window.requestAnimationFrame(frame);
+}
+stop.addEventListener('click',()=>{
+ halted=true;window.cancelAnimationFrame(raf);
+ status.textContent='نمایش متوقف شد · '+made.toLocaleString('fa-IR')+' پنجره';
+ stop.textContent='متوقف شد';stop.disabled=true;
+});
+resize();
+// یک پنجره فوراً رسم می‌شود تا شروع نمایش قابل مشاهده باشد.
+made=1;drawWindow(made);counter.textContent='1 / 5,000';
+raf=window.requestAnimationFrame(frame);
+window.addEventListener('resize',()=>{
+ if(halted)return;
+ resize();
+ // پس از تغییر اندازه، شمارنده و نمایش از ابتدا ادامه پیدا می‌کند.
+ made=0;ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+ made=1;drawWindow(made);counter.textContent='1 / 5,000';
+});
 })();
-</script></body></html>
+</script>
+</body>
+</html>
