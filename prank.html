@@ -33,7 +33,7 @@ const ctx=canvas.getContext('2d');
 const counter=document.getElementById('counter');
 const status=document.getElementById('status');
 const stop=document.getElementById('stop');
-let made=0,halted=false,raf=0,dpr=1;
+let made=0,halted=false,timer=0,dpr=1;
 if(!ctx){status.textContent='مرورگر از Canvas پشتیبانی نمی‌کند.';return;}
 function resize(){
  dpr=Math.min(window.devicePixelRatio||1,2);
@@ -68,21 +68,21 @@ function frame(){
  counter.textContent=made.toLocaleString('en-US')+' / 5,000';
  if(made>=total){status.textContent='نمایش ۵۰۰۰ پنجره مجازی کامل شد!';return;}
  status.textContent='در حال نمایش پنجره‌های مجازی...';
- raf=window.requestAnimationFrame(frame);
+ // فاصله بیشتر بین دسته‌ها؛ مدت نمایش حدود ۵۰ ثانیه است.
+ timer=window.setTimeout(frame,100);
 }
 stop.addEventListener('click',()=>{
- halted=true;window.cancelAnimationFrame(raf);
+ halted=true;window.clearTimeout(timer);
  status.textContent='نمایش متوقف شد · '+made.toLocaleString('fa-IR')+' پنجره';
  stop.textContent='متوقف شد';stop.disabled=true;
 });
 resize();
 // یک پنجره فوراً رسم می‌شود تا شروع نمایش قابل مشاهده باشد.
 made=1;drawWindow(made);counter.textContent='1 / 5,000';
-raf=window.requestAnimationFrame(frame);
+timer=window.setTimeout(frame,100);
 window.addEventListener('resize',()=>{
  if(halted)return;
  resize();
- // پس از تغییر اندازه، شمارنده و نمایش از ابتدا ادامه پیدا می‌کند.
  made=0;ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
  made=1;drawWindow(made);counter.textContent='1 / 5,000';
 });
