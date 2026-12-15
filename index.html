@@ -263,8 +263,8 @@ function showRoomPlayers(){
  Object.entries(state).forEach(([key,arr])=>arr.forEach(p=>{
   if(!p||!p.name)return;
   players.push(p.name);
-  const id=String(p.presence_ref||key);seen.add(id);
-  if(key===roomPresenceKey||id===roomPresenceKey)return;
+  const id=String(p.id||key);seen.add(id);
+  if(id===roomPresenceKey)return;
   if(!remotePlayers.has(id)){const model=man(0x3b6d75,0x30251b,0x292d38);sc.add(model);remotePlayers.set(id,{model,name:p.name})}
   const rp=remotePlayers.get(id);rp.name=p.name;rp.model.userData.name=p.name;
  }));
@@ -309,7 +309,7 @@ async function connectRoom(code){
   .subscribe(async status=>{
    if(status==='SUBSCRIBED'){
     try{
-     await activeRoomChannel.track({name:guestName,joinedAt:Date.now()});
+     await activeRoomChannel.track({id:roomPresenceKey,name:guestName,joinedAt:Date.now()});
      roomConnected=true;
      if(roomTrackTimer)clearInterval(roomTrackTimer);
      roomTrackTimer=setInterval(sendPlayerState,80);
