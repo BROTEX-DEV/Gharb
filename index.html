@@ -60,8 +60,8 @@ body:not(.playing) #hp,body:not(.playing) #st,body:not(.playing) #ob,body:not(.p
 </div>
 <div id="sp"></div>
 <div id="pz"><h2>⏸ توقف</h2><button id="pre">ادامه بازی</button><button id="pso">تنظیمات</button><button id="pmn">منوی اصلی</button></div>
-<div id="ov"><canvas id="bg"></canvas><div id="cinema"><div class="letter top"></div><div class="letter bottom"></div><div class="stamp">THE WILD WEST</div></div><div id="mc"><div><h1>غرب وحشی</h1><div class="tg">شهر بزرگ · اسب‌های وحشی · اردوگاه راهزن‌ها</div></div><div class="menu-actions"><button id="online">بازی آنلاین</button><button id="go">بازی آفلاین</button><button id="so">تنظیمات</button></div><small id="ver">نسخه 1.0.8</small></div>
-</div><div id="roomPage" dir="rtl"><div class="pn"><h2>ورود به اتاق آنلاین</h2><p>کد اتاق را وارد کن تا به دوستانت بپیوندی.</p><label for="roomCode">کد اتاق</label><input id="roomCode" type="text" maxlength="24" autocomplete="off" placeholder="مثلاً WEST123"><button id="joinRoom">ورود به اتاق</button><button id="roomBack">بازگشت به منو</button><small id="roomNotice" aria-live="polite"></small></div></div>
+<div id="ov"><canvas id="bg"></canvas><div id="cinema"><div class="letter top"></div><div class="letter bottom"></div><div class="stamp">THE WILD WEST</div></div><div id="mc"><div><h1>غرب وحشی</h1><div class="tg">شهر بزرگ · اسب‌های وحشی · اردوگاه راهزن‌ها</div></div><div class="menu-actions"><button id="online">بازی آنلاین</button><button id="go">بازی آفلاین</button><button id="so">تنظیمات</button></div><small id="ver">نسخه 1.0.9</small></div>
+</div><div id="roomPage" dir="rtl"><div class="pn"><h2>ورود به اتاق آنلاین</h2><p>کد اتاق را وارد کن تا به دوستانت بپیوندی.</p><label for="roomCode">کد اتاق</label><input id="roomCode" type="text" maxlength="24" autocomplete="off" placeholder="مثلاً WEST123"><button id="createRoom">ساخت اتاق جدید</button><button id="joinRoom">ورود به اتاق</button><button id="roomBack">بازگشت به منو</button><small id="roomNotice" aria-live="polite"></small></div></div>
 <div id="roomLobby" dir="rtl"><div class="pn"><h2>اتاق آنلاین</h2><p>کد اتاق شما:</p><strong id="activeRoomCode"></strong><p id="lobbyStatus">در حال اتصال به اتاق...</p><p id="roomPlayersTitle">بازیکنان آنلاین: <b id="roomPlayerCount">۰</b></p><div id="roomPlayers" aria-live="polite"></div><div class="room-wait"><span></span><span></span><span></span></div><button id="leaveRoom">خروج از اتاق</button></div></div><div id="dustFX"></div>
 <div id="set"><div class="pn"><h2 style="margin:0;color:var(--ac)">تنظیمات</h2>
 <label>موسیقی<input id="s1" type="range" min="0" max="1" step=".05"></label>
@@ -254,13 +254,94 @@ let paused=0,fr=0,last=performance.now();function loop(now){requestAnimationFram
 $('online').onclick=()=>{$('mc').style.display='none';$('roomPage').style.display='flex';$('roomNotice').textContent='';$('roomCode').value='';setTimeout(()=>$('roomCode').focus(),50)};
 $('roomBack').onclick=()=>{$('roomPage').style.display='none';$('mc').style.display='flex'};
 const roomSupabase = window.supabase?.createClient('https://pwwicgyrycaexjnnhseb.supabase.co','sb_publishable_CiQbGJJx_WGbeGTPssoWYQ_kutyUJh9');
-let activeRoomChannel=null,activeRoomCode='',onlineGameStarted=false,roomTrackTimer=null,roomPresenceKey='';const remotePlayers=new Map();
+let activeRoomChannel=null,activeRoomCode='',onlineGameStarted=false,roomTrackTimer=null,roomPresenceKey='',roomConnected=false;
+const remotePlayers=new Map();
 const guestName='بازیکن-'+Math.random().toString(36).slice(2,6).toUpperCase();
-function renderRoomPlayers(){const state=activeRoomChannel?.presenceState?.()||{};const players=[];const seen=new Set();Object.entries(state).forEach(([key,arr])=>arr.forEach(p=>{if(!p||!p.name)return;players.push(p.name);const id=String(p.presence_ref||key);seen.add(id);if(key===roomPresenceKey||id===roomPresenceKey)return;if(!remotePlayers.has(id)){const model=man(0x3b6d75,0x30251b,0x292d38);sc.add(model);remotePlayers.set(id,{model,name:p.name})}const rp=remotePlayers.get(id);rp.name=p.name;if(Number.isFinite(p.x)&&Number.isFinite(p.z)){rp.model.position.set(p.x,H(p.x,p.z)+(p.m?0.95:0),p.z);rp.model.rotation.y=Number(p.yaw)||0;rp.model.visible=true;am(rp.model,Number(p.ph)||0,Math.min(Math.hypot(Number(p.vx)||0,Number(p.vz)||0)/5,1.3)*.8);rp.model.userData.name=p.name}}));for(const [id,rp] of remotePlayers){if(!seen.has(id)){sc.remove(rp.model);remotePlayers.delete(id)}}$('roomPlayerCount').textContent=String(players.length).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]);$('roomPlayers').innerHTML='';if(!players.length){$('roomPlayers').innerHTML='<div class="player-row">هنوز بازیکن دیگری وارد نشده.</div>';return}players.forEach(name=>{const row=document.createElement('div');row.className='player-row';row.textContent='● '+name;$('roomPlayers').appendChild(row)});if(players.length>=2&&!onlineGameStarted){onlineGameStarted=true;$('lobbyStatus').textContent='۲ بازیکن وارد شدند؛ بازی شروع می‌شود!';$('roomLobby').style.display='none';setTimeout(()=>{if(!started)$('go').click()},350)}}
-async function connectRoom(code){if(!roomSupabase){$('lobbyStatus').textContent='کتابخانهٔ اتصال آنلاین بارگذاری نشد؛ صفحه را دوباره باز کن.';return}if(activeRoomChannel){await roomSupabase.removeChannel(activeRoomChannel);activeRoomChannel=null}if(roomTrackTimer){clearInterval(roomTrackTimer);roomTrackTimer=null}remotePlayers.forEach(rp=>sc.remove(rp.model));remotePlayers.clear();onlineGameStarted=false;roomPresenceKey='';activeRoomCode=code;$('activeRoomCode').textContent=code;$('roomPlayers').innerHTML='';$('lobbyStatus').textContent='در حال اتصال به اتاق...';roomPresenceKey=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():guestName+'-'+Date.now();activeRoomChannel=roomSupabase.channel('gharb-room-'+code,{config:{presence:{key:roomPresenceKey}}});activeRoomChannel.on('presence',{event:'sync'},renderRoomPlayers).on('presence',{event:'join'},renderRoomPlayers).on('presence',{event:'leave'},renderRoomPlayers).subscribe(async status=>{if(status==='SUBSCRIBED'){try{await activeRoomChannel.track({name:guestName,x:P.x,z:P.z,yaw:P.yaw,ph:P.ph,vx:P.vx,vz:P.vz,m:P.m,joinedAt:new Date().toISOString()});roomTrackTimer=setInterval(()=>{if(activeRoomChannel&&started&&!paused)activeRoomChannel.track({name:guestName,x:P.x,z:P.z,yaw:P.yaw,ph:P.ph,vx:P.vx,vz:P.vz,m:P.m,joinedAt:new Date().toISOString()}).catch(()=>{})},180);$('lobbyStatus').textContent='متصل شدی! منتظریم بقیه هم وارد شوند.';renderRoomPlayers()}catch(e){$('lobbyStatus').textContent='اتصال برقرار شد اما ثبت حضور ناموفق بود.'}}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){$('lobbyStatus').textContent='اتصال آنلاین برقرار نشد. تنظیمات Realtime پروژه را بررسی کن.'}})}
-$('joinRoom').onclick=()=>{const code=$('roomCode').value.trim().toUpperCase().replace(/\\s+/g,'');if(!code){$('roomNotice').textContent='اول کد اتاق را وارد کن.';return}$('roomNotice').textContent='';$('roomPage').style.display='none';$('roomLobby').style.display='flex';connectRoom(code)};
+function clearRemotePlayers(){remotePlayers.forEach(p=>sc.remove(p.model));remotePlayers.clear()}
+function showRoomPlayers(){
+ const state=activeRoomChannel?.presenceState?.()||{},players=[],seen=new Set();
+ Object.entries(state).forEach(([key,arr])=>arr.forEach(p=>{
+  if(!p||!p.name)return;
+  players.push(p.name);
+  const id=String(p.presence_ref||key);seen.add(id);
+  if(key===roomPresenceKey||id===roomPresenceKey)return;
+  if(!remotePlayers.has(id)){const model=man(0x3b6d75,0x30251b,0x292d38);sc.add(model);remotePlayers.set(id,{model,name:p.name})}
+  const rp=remotePlayers.get(id);rp.name=p.name;rp.model.userData.name=p.name;
+ }));
+ for(const[id,p]of remotePlayers)if(!seen.has(id)){sc.remove(p.model);remotePlayers.delete(id)}
+ $('roomPlayerCount').textContent=String(players.length).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[+d]);
+ $('roomPlayers').innerHTML='';
+ if(!players.length)$('roomPlayers').innerHTML='<div class="player-row">هنوز بازیکن دیگری وارد نشده.</div>';
+ else players.forEach(name=>{const row=document.createElement('div');row.className='player-row';row.textContent='● '+name;$('roomPlayers').appendChild(row)});
+ if(players.length>=2&&!onlineGameStarted){
+  onlineGameStarted=true;$('lobbyStatus').textContent='بازیکن‌ها آماده‌اند؛ بازی شروع می‌شود!';
+  $('roomLobby').style.display='none';
+  setTimeout(()=>{if(!started)$('go').click()},350);
+ }
+}
+function applyRemoteState(data){
+ if(!data||data.id===roomPresenceKey||!Number.isFinite(data.x)||!Number.isFinite(data.z))return;
+ let rp=remotePlayers.get(String(data.id));
+ if(!rp){const model=man(0x3b6d75,0x30251b,0x292d38);sc.add(model);rp={model,name:data.name||'بازیکن'};remotePlayers.set(String(data.id),rp)}
+ rp.name=data.name||rp.name;rp.model.userData.name=rp.name;
+ rp.model.position.set(data.x,H(data.x,data.z)+(data.m?0.95:0),data.z);
+ rp.model.rotation.y=Number(data.yaw)||0;
+ am(rp.model,Number(data.ph)||0,Math.min(Math.hypot(Number(data.vx)||0,Number(data.vz)||0)/5,1.3)*.8);
+}
+function sendPlayerState(){
+ if(!activeRoomChannel||!roomConnected||!started||paused)return;
+ activeRoomChannel.send({type:'broadcast',event:'player_state',payload:{id:roomPresenceKey,name:guestName,x:P.x,z:P.z,yaw:P.yaw,ph:P.ph,vx:P.vx,vz:P.vz,m:P.m,t:Date.now()}}).catch(()=>{});
+}
+async function connectRoom(code){
+ if(!roomSupabase){$('lobbyStatus').textContent='اتصال‌گیر آنلاین بارگذاری نشد؛ اینترنت را بررسی و صفحه را تازه‌سازی کن.';return}
+ if(activeRoomChannel){await roomSupabase.removeChannel(activeRoomChannel);activeRoomChannel=null}
+ if(roomTrackTimer){clearInterval(roomTrackTimer);roomTrackTimer=null}
+ clearRemotePlayers();onlineGameStarted=false;roomConnected=false;roomPresenceKey='';
+ activeRoomCode=code;$('activeRoomCode').textContent=code;$('roomPlayers').innerHTML='';
+ $('lobbyStatus').textContent='در حال اتصال به اتاق '+code+' ...';
+ roomPresenceKey=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():guestName+'-'+Date.now();
+ activeRoomChannel=roomSupabase.channel('gharb-room-'+code,{config:{presence:{key:roomPresenceKey}}});
+ activeRoomChannel
+  .on('presence',{event:'sync'},showRoomPlayers)
+  .on('presence',{event:'join'},showRoomPlayers)
+  .on('presence',{event:'leave'},showRoomPlayers)
+  .on('broadcast',{event:'player_state'},({payload})=>applyRemoteState(payload))
+  .subscribe(async status=>{
+   if(status==='SUBSCRIBED'){
+    try{
+     await activeRoomChannel.track({name:guestName,joinedAt:Date.now()});
+     roomConnected=true;
+     if(roomTrackTimer)clearInterval(roomTrackTimer);
+     roomTrackTimer=setInterval(sendPlayerState,80);
+     $('lobbyStatus').textContent='اتصال برقرار شد؛ کد اتاق را برای دوستت بفرست.';
+     showRoomPlayers();
+    }catch(e){$('lobbyStatus').textContent='اتصال برقرار شد، اما ثبت حضور ناموفق بود. دوباره تلاش کن.'}
+   }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+    roomConnected=false;$('lobbyStatus').textContent='اتصال برقرار نشد. اینترنت و فعال بودن Realtime در Supabase را بررسی کن.';
+   }else if(status==='CLOSED'){
+    roomConnected=false;$('lobbyStatus').textContent='ارتباط با اتاق قطع شد.';
+   }
+  });
+}
+function makeRoomCode(){return 'WEST-'+Math.random().toString(36).slice(2,6).toUpperCase()}
+$('createRoom').onclick=()=>{const code=makeRoomCode();$('roomPage').style.display='none';$('roomLobby').style.display='flex';connectRoom(code)};
+$('joinRoom').onclick=()=>{
+ const code=$('roomCode').value.trim().toUpperCase().replace(/\\s+/g,'');
+ if(!code){$('roomNotice').textContent='اول کد اتاق را وارد کن.';return}
+ if(!/^[A-Z0-9-]{3,24}$/.test(code)){$('roomNotice').textContent='کد اتاق فقط باید شامل حروف انگلیسی و عدد باشد.';return}
+ $('roomNotice').textContent='';$('roomPage').style.display='none';$('roomLobby').style.display='flex';connectRoom(code)
+};
 $('roomCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinRoom').click()});
-$('leaveRoom').onclick=async()=>{if(roomTrackTimer){clearInterval(roomTrackTimer);roomTrackTimer=null}if(activeRoomChannel&&roomSupabase){await roomSupabase.removeChannel(activeRoomChannel);activeRoomChannel=null}remotePlayers.forEach(rp=>sc.remove(rp.model));remotePlayers.clear();onlineGameStarted=false;activeRoomCode='';$('roomLobby').style.display='none';$('roomPage').style.display='flex';$('roomCode').value='';$('roomNotice').textContent='از اتاق خارج شدی.'};
+async function disconnectRoom(){
+ if(roomTrackTimer){clearInterval(roomTrackTimer);roomTrackTimer=null}
+ roomConnected=false;
+ if(activeRoomChannel&&roomSupabase){const ch=activeRoomChannel;activeRoomChannel=null;await roomSupabase.removeChannel(ch)}
+ clearRemotePlayers();onlineGameStarted=false;activeRoomCode='';
+}
+$('leaveRoom').onclick=async()=>{
+ await disconnectRoom();$('roomLobby').style.display='none';$('roomPage').style.display='flex';
+ $('roomCode').value='';$('roomNotice').textContent='از اتاق خارج شدی.'
+};
 $('go').onclick=()=>{if(started)return;if(!A)initAudio();A.resume();const intro=$('cinema');intro.classList.remove('active');intro.style.display='block';void intro.offsetWidth;intro.classList.add('active');$('go').disabled=true;setTimeout(()=>{started=1;document.body.classList.add('playing');$('ov').style.display='none';$('dustFX').classList.add('active');intro.classList.remove('active');intro.style.display='none';$('go').disabled=false;$('pa').style.display='flex';if(matchMedia('(pointer:fine)').matches)rd.domElement.requestPointerLock();msg('به غرب وحشی خوش آمدی؛ نور نارنجی = اردوگاه راهزن‌ها',3500)},1050)};
 $('fs').onclick=()=>{const d=document,e=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f){msg('این مرورگر تمام‌صفحه را پشتیبانی نمی‌کند؛ لینک را در مرورگر باز کنید',3500);return}const r=f.call(e);if(r&&r.catch)r.catch(()=>msg('اجازهٔ تمام‌صفحه داده نشد؛ لینک را مستقیم در مرورگر باز کنید',3500))}}catch(x){msg('تمام‌صفحه ممکن نیست',2500)}};addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();rd.setSize(innerWidth,innerHeight)});
 
