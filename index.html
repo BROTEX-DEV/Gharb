@@ -176,11 +176,18 @@ function whistle(f,t,d){const o=A.createOscillator(),v=A.createOscillator(),vg=A
 const chords=[[220,262,330],[175,220,262],[196,262,330],[165,208,247]],mel=[[659,0,587,523],[523,0,440,0],[523,587,659,0],[494,0,415,0]],ap=[0,1,2,1,2,1,2,1];
 function nz(dur,type,f0,f1,v,d=1,t=A?A.currentTime:0){if(!A)return;const s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s.buffer=NB;fl.type=type;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(v*d,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(sfx);s.start(t,R());s.stop(t+dur)}
 function tone(f0,f1,dur,v,type='sine',d=1,t=A?A.currentTime:0){if(!A)return;const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(v*d,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(sfx);o.start(t);o.stop(t+dur)}
-function amb(){if(night<.5){if(R()<.5)for(let i=0;i<3;i++)tone(3000,4400,.1,.15,'sine',1,A.currentTime+i*.16)}else if(R()<.15){tone(420,820,1.1,.18);tone(820,480,1.2,.18,'sine',1,A.currentTime+1.1)}}
+function amb(){if(night<.5){if(R()<.55){const t=A.currentTime;for(let i=0;i<3;i++)tone(3000,4400,.1,.11,'sine',1,t+i*.16)}}else if(R()<.22){const t=A.currentTime;tone(420,820,1.1,.13);tone(820,480,1.2,.14,'sine',1,t+1.1)}if(R()<.12)ambientWind()}
 function music(){if(!A)return;while(nt<A.currentTime+.5){const b=(step>>3)%4,i=step&7,ch=chords[b];pluck(i?ch[ap[i]]:ch[0]/2,nt,i?.3:.45);if(i%2==0){const n=mel[b][i>>1];if(n&&step>=8)whistle(n,nt,.55)}
 if(i%4==0||(P.alert&&i%2==0))tone(120,42,.2,.8,'sine',1,nt);if(i==2||i==6)nz(.14,'highpass',1800,4000,.4,1,nt);nz(.04,'highpass',6000,9000,P.alert?.14:.07,1,nt);if(i==0)amb();nt+=.3;step++}}
-const gun=(dist=0)=>{const d=cl(1-dist/130,.12,1);nz(.35,'lowpass',3200,200,1.1,d);nz(.1,'highpass',2000,6000,.5,d);tone(150,35,.4,.9,'sine',d)};
-const stp=()=>nz(.08,'lowpass',900,300,.35),hoof=()=>{nz(.09,'lowpass',600,200,.7);tone(95,50,.12,.6)};
+const gun=(dist=0)=>{const d=cl(1-dist/160,.12,1),t=A?A.currentTime:0;
+nz(.42,'lowpass',4200,90,1.25,d,t);nz(.075,'highpass',1500,8500,.85,d,t);
+tone(105,32,.34,.95,'sawtooth',d,t);tone(58,28,.24,.8,'sine',d,t+.012);
+nz(.19,'bandpass',900,180,.55,d,t+.035);tone(1800,420,.055,.18,'triangle',d,t+.008)};
+let footSide=0;
+const stp=()=>{const t=A?A.currentTime:0;footSide++;nz(.075,'lowpass',footSide%2?1050:760,150,.42,tone?1:1, t);tone(105,48,.09,.16,'sine',.7,t);if(R()<.45)nz(.045,'highpass',2200,700,.12,1,t+.018)};
+const hoof=()=>{const t=A?A.currentTime:0;nz(.12,'lowpass',950,95,.95,1,t);tone(125,42,.16,.72,'sine',1,t);nz(.055,'highpass',1200,3500,.2,1,t+.018)};
+function horseNeigh(){const t=A?A.currentTime:0;if(!A)return;tone(520,780,.22,.2,'sawtooth',.7,t);tone(760,390,.48,.23,'triangle',.7,t+.18);tone(390,240,.3,.16,'sine',.7,t+.48);nz(.24,'bandpass',1400,600,.18,1,t+.12)}
+function ambientWind(){if(!A)return;const t=A.currentTime;nz(1.4,'bandpass',260,90,.12,1,t);if(R()<.5){tone(1900,2600,.22,.045,'sine',1,t+.2);tone(2500,1700,.3,.04,'sine',1,t+.42)}}
 $('mu').onclick=()=>{muted=!muted;if(mg)mg.gain.value=muted?0:.9;$('mu').textContent=muted?'🔇':'🔊'};
 // input
 let fh=0;const k={};let joy={x:0,y:0,id:null,ox:0,oy:0},lk={id:null,x:0,y:0};
@@ -194,10 +201,10 @@ addEventListener('touchend',e=>{if(A&&A.state!='running')A.resume();for(const t 
 $('bf').onpointerdown=()=>{fh=1;shoot()};$('br').onpointerdown=reload;$('bm').onpointerdown=mount;$('bh').onpointerdown=call;$('bj').onpointerdown=jump;
 let tmr;function msg(t,ms=2500){const e=$('tt');e.textContent=t;e.style.opacity=1;clearTimeout(tmr);tmr=setTimeout(()=>e.style.opacity=0,ms)}
 function jump(){if(started&&!P.dead&&P.jy<=.05)P.vy=P.m?9.5:7.5}
-function call(){if(!started||P.m)return;const h=horses[0];h.call=1;h.wild=0;tone(1800,2500,.5,.3);tone(2200,2800,.4,.3,'sine',1,A.currentTime+.5);msg('🐎 اسبت دارد می‌آید…',1800)}
+function call(){if(!started||P.m)return;const h=horses[0];h.call=1;h.wild=0;horseNeigh();msg('🐎 اسبت دارد می‌آید…',1800)}
 function nearH(){let b=null,bd=5.5;for(const h of horses){const d=Math.hypot(P.x-h.x,P.z-h.z);if(d<bd){bd=d;b=h}}return b}
-function mount(){if(!started||P.dead)return;if(P.m){P.h.x=P.x+2.5;P.h.z=P.z;P.m=0;P.h=null;return}const b=nearH();if(b){P.m=1;P.h=b;b.call=0;b.wild=0;tone(750,320,.6,.5,'sawtooth');nz(.3,'bandpass',900,400,.5);msg('🐎 سوار شدی · Shift = تاخت · Space = پرش',2200)}}
-function reload(){if(!started||P.rl>0||P.ammo>=30||P.res<=0)return;P.rl=1.5;nz(.05,'highpass',3000,5000,.5);setTimeout(()=>nz(.05,'highpass',3000,5000,.5),500);setTimeout(()=>nz(.06,'highpass',2000,4000,.6),1100);setTimeout(()=>nz(.09,'highpass',1500,3000,.7),1450)}
+function mount(){if(!started||P.dead)return;if(P.m){P.h.x=P.x+2.5;P.h.z=P.z;P.m=0;P.h=null;return}const b=nearH();if(b){P.m=1;P.h=b;b.call=0;b.wild=0;nz(.22,'lowpass',1100,180,.5);tone(220,95,.25,.35,'sine');horseNeigh();msg('🐎 سوار شدی · Shift = تاخت · Space = پرش',2200)}}
+function reload(){if(!started||P.rl>0||P.ammo>=30||P.res<=0)return;P.rl=1.5;const click=()=>{nz(.055,'highpass',2600,6200,.5);tone(900,520,.045,.12,'square')};click();setTimeout(click,500);setTimeout(()=>{nz(.07,'highpass',1800,4200,.55);tone(520,250,.08,.2,'triangle')},1100);setTimeout(()=>{nz(.11,'lowpass',1500,250,.7);tone(180,75,.12,.25,'sine')},1450)}
 function hurt(n){P.hp-=n;P.hurtT=8;$('dm').style.opacity=.7;nz(.2,'lowpass',400,100,.9);tone(120,50,.25,.7);if(P.hp<=0&&!P.dead){P.dead=1;msg('کشته شدی…',2800);setTimeout(()=>{P.dead=0;P.hp=100;P.x=2;P.z=36;P.m=0;P.h=null;P.cash=Math.floor(P.cash*.8);P.ammo=30},3000)}}
 function shoot(){if(!started||P.dead||P.rl>0||P.cd>0)return;if(P.ammo<=0){reload();return}P.ammo--;if(P.ammo<=0)setTimeout(reload,200);P.cd=.11;P.aim=.6;gun();P.pitch=cl(P.pitch-.012,-.35,1.1);flash.intensity=4;pm.userData.gn.userData.mf.visible=true;P.mf=.05;
 const o=cam.position,dir=new THREE.Vector3();cam.getWorldDirection(dir);const mz=pm.userData.gn.localToWorld(V3(0,.02,1));flash.position.copy(mz);let best=null,bt=1e9,hh=0;
