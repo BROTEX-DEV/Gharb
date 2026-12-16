@@ -46,7 +46,6 @@ canvas.g{position:absolute;inset:0;width:100%;height:100%}
 /* Keep gameplay HUD and controls hidden until the player starts the game. */
 body:not(.playing) #hp,body:not(.playing) #st,body:not(.playing) #ob,body:not(.playing) #cx,body:not(.playing) #pr,body:not(.playing) #mm,body:not(.playing) #jb,body:not(.playing) #rc,body:not(.playing) #mu,body:not(.playing) #fs,body:not(.playing) #pa,body:not(.playing) #dm{display:none!important}
 @media (pointer:fine){#rc,#jb{display:none}#pr{bottom:60px}}
-
 </style></head><body>
 <div id="dm"></div><canvas id="mm" width="96" height="96"></canvas>
 <div class="h" id="hp">❤ <span id="hv">100</span><i class="bar"><b id="hb" style="background:#c0392b;width:100%"></b></i><i class="bar" id="sbw"><b id="sb" style="background:#d9a63a;width:100%"></b></i></div>
@@ -61,7 +60,7 @@ body:not(.playing) #hp,body:not(.playing) #st,body:not(.playing) #ob,body:not(.p
 </div>
 <div id="sp"></div>
 <div id="pz"><h2>⏸ توقف</h2><button id="pre">ادامه بازی</button><button id="pso">تنظیمات</button><button id="pmn">منوی اصلی</button></div>
-<div id="ov"><canvas id="bg"></canvas><div id="cinema"><div class="letter top"></div><div class="letter bottom"></div><div class="stamp">THE WILD WEST</div></div><div id="mc"><div><h1>غرب وحشی</h1><div class="tg">شهر بزرگ · اسب‌های وحشی · اردوگاه راهزن‌ها</div></div><div class="menu-actions"><button id="go">بازی آفلاین</button><button id="so">تنظیمات</button></div><small id="ver">نسخه 1.1.2</small></div>
+<div id="ov"><canvas id="bg"></canvas><div id="cinema"><div class="letter top"></div><div class="letter bottom"></div><div class="stamp">THE WILD WEST</div></div><div id="mc"><div><h1>غرب وحشی</h1><div class="tg">شهر بزرگ · اسب‌های وحشی · اردوگاه راهزن‌ها</div></div><div class="menu-actions"><button id="go">بازی آفلاین</button><button id="so">تنظیمات</button></div><small id="ver">نسخه 1.1.3</small></div>
 </div><div id="roomPage" dir="rtl"><div class="pn"><h2>ورود به اتاق آنلاین</h2><p>کد اتاق را وارد کن تا به دوستانت بپیوندی.</p><label for="roomCode">کد اتاق</label><input id="roomCode" type="text" maxlength="24" autocomplete="off" placeholder="مثلاً WEST123"><button id="createRoom">ساخت اتاق جدید</button><button id="joinRoom">ورود به اتاق</button><button id="roomBack">بازگشت به منو</button><small id="roomNotice" aria-live="polite"></small></div></div>
 <div id="roomLobby" dir="rtl"><div class="pn"><h2>اتاق آنلاین</h2><p>کد اتاق شما:</p><strong id="activeRoomCode"></strong><p id="lobbyStatus">در حال اتصال به اتاق...</p><p id="roomPlayersTitle">بازیکنان آنلاین: <b id="roomPlayerCount">۰</b></p><div id="roomPlayers" aria-live="polite"></div><div class="room-wait"><span></span><span></span><span></span></div><button id="leaveRoom">خروج از اتاق</button></div></div><div id="dustFX"></div>
 <div id="set"><div class="pn"><h2 style="margin:0;color:var(--ac)">تنظیمات</h2>
