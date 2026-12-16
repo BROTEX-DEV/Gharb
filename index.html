@@ -46,6 +46,22 @@ canvas.g{position:absolute;inset:0;width:100%;height:100%}
 /* Keep gameplay HUD and controls hidden until the player starts the game. */
 body:not(.playing) #hp,body:not(.playing) #st,body:not(.playing) #ob,body:not(.playing) #cx,body:not(.playing) #pr,body:not(.playing) #mm,body:not(.playing) #jb,body:not(.playing) #rc,body:not(.playing) #mu,body:not(.playing) #fs,body:not(.playing) #pa,body:not(.playing) #dm{display:none!important}
 @media (pointer:fine){#rc,#jb{display:none}#pr{bottom:60px}}
+
+/* Restore the previous western main-menu styling */
+#mc{justify-content:center;gap:clamp(34px,8vh,76px);padding:8vh 20px 9vh}
+#mc>div:first-child{position:relative;padding:clamp(22px,5vh,38px) 24px 24px;width:min(86vw,440px);box-sizing:border-box;border:1px solid #d6a35c88;border-radius:18px;background:linear-gradient(145deg,#24150bd9,#0b0705eF);box-shadow:0 18px 55px #0009,inset 0 0 0 5px #d6a35c12,inset 0 0 35px #d18b3a12;backdrop-filter:blur(8px)}
+#mc>div:first-child:before,#mc>div:first-child:after{content:"✦";position:absolute;color:#e5b66e;font-size:17px;text-shadow:0 0 12px #e5a44a;top:50%;transform:translateY(-50%)}
+#mc>div:first-child:before{right:12px}#mc>div:first-child:after{left:12px}
+#mc h1{font-size:clamp(38px,10vw,64px);letter-spacing:.01em;color:#f0bd70;text-shadow:0 3px 0 #51280f,0 7px 22px #000,0 0 28px #d98b3a55}
+#mc .tg{color:#e8d0aa;font-size:clamp(12px,3.2vw,15px);line-height:1.9;margin-top:12px}
+#mc .menu-actions{width:min(82vw,320px);box-sizing:border-box;padding:18px 18px 20px;gap:13px;border:1px solid #d6a35c66;border-radius:16px;background:linear-gradient(160deg,#28170de8,#090604f2);box-shadow:0 16px 38px #0009,inset 0 0 24px #d18b3a0c;backdrop-filter:blur(7px)}
+#mc .menu-actions button{width:100%;margin:0;min-height:54px;border:1px solid #e4b46e;border-radius:10px;font-size:17px;letter-spacing:.01em;background:linear-gradient(180deg,#70421feF,#2b170cfF 58%,#160b06);box-shadow:0 5px 0 #351908,0 8px 20px #0008,inset 0 1px #fff3;position:relative}
+#mc .menu-actions button:before{content:"";display:inline-block;width:7px;height:7px;margin-left:12px;vertical-align:2px;transform:rotate(45deg);background:#f4d18e;box-shadow:0 0 10px #f4c16b}
+#mc .menu-actions button:last-child{background:linear-gradient(180deg,#3b3024,#17110b);border-color:#a98b60;color:#e8d7ba;box-shadow:0 4px 0 #21170d,0 8px 18px #0007}
+#mc .menu-actions button:hover{filter:brightness(1.18);transform:translateY(-2px)}
+#ver{bottom:calc(10px + env(safe-area-inset-bottom,0px));left:14px;color:#e7c99b;opacity:.65}
+@media (min-aspect-ratio:13/10){#mc{left:auto;right:0;width:52%;justify-content:center;gap:22px;padding:8vh 24px}#mc>div:first-child{width:min(90%,440px)}#mc .menu-actions{width:min(82%,320px)}}
+@media (max-height:520px){#mc{gap:14px;padding-top:4vh;padding-bottom:5vh}#mc>div:first-child{padding:14px 20px}#mc .menu-actions{padding:12px 16px;gap:8px}#mc .menu-actions button{min-height:44px;padding:8px 0}}
 </style></head><body>
 <div id="dm"></div><canvas id="mm" width="96" height="96"></canvas>
 <div class="h" id="hp">❤ <span id="hv">100</span><i class="bar"><b id="hb" style="background:#c0392b;width:100%"></b></i><i class="bar" id="sbw"><b id="sb" style="background:#d9a63a;width:100%"></b></i></div>
@@ -60,7 +76,7 @@ body:not(.playing) #hp,body:not(.playing) #st,body:not(.playing) #ob,body:not(.p
 </div>
 <div id="sp"></div>
 <div id="pz"><h2>⏸ توقف</h2><button id="pre">ادامه بازی</button><button id="pso">تنظیمات</button><button id="pmn">منوی اصلی</button></div>
-<div id="ov"><canvas id="bg"></canvas><div id="cinema"><div class="letter top"></div><div class="letter bottom"></div><div class="stamp">THE WILD WEST</div></div><div id="mc"><div><h1>غرب وحشی</h1><div class="tg">شهر بزرگ · اسب‌های وحشی · اردوگاه راهزن‌ها</div></div><div class="menu-actions"><button id="go">بازی آفلاین</button><button id="so">تنظیمات</button></div><small id="ver">نسخه 1.1.0</small></div>
+<div id="ov"><canvas id="bg"></canvas><div id="cinema"><div class="letter top"></div><div class="letter bottom"></div><div class="stamp">THE WILD WEST</div></div><div id="mc"><div><h1>غرب وحشی</h1><div class="tg">شهر بزرگ · اسب‌های وحشی · اردوگاه راهزن‌ها</div></div><div class="menu-actions"><button id="go">بازی آفلاین</button><button id="so">تنظیمات</button></div><small id="ver">نسخه 1.1.1</small></div>
 </div><div id="roomPage" dir="rtl"><div class="pn"><h2>ورود به اتاق آنلاین</h2><p>کد اتاق را وارد کن تا به دوستانت بپیوندی.</p><label for="roomCode">کد اتاق</label><input id="roomCode" type="text" maxlength="24" autocomplete="off" placeholder="مثلاً WEST123"><button id="createRoom">ساخت اتاق جدید</button><button id="joinRoom">ورود به اتاق</button><button id="roomBack">بازگشت به منو</button><small id="roomNotice" aria-live="polite"></small></div></div>
 <div id="roomLobby" dir="rtl"><div class="pn"><h2>اتاق آنلاین</h2><p>کد اتاق شما:</p><strong id="activeRoomCode"></strong><p id="lobbyStatus">در حال اتصال به اتاق...</p><p id="roomPlayersTitle">بازیکنان آنلاین: <b id="roomPlayerCount">۰</b></p><div id="roomPlayers" aria-live="polite"></div><div class="room-wait"><span></span><span></span><span></span></div><button id="leaveRoom">خروج از اتاق</button></div></div><div id="dustFX"></div>
 <div id="set"><div class="pn"><h2 style="margin:0;color:var(--ac)">تنظیمات</h2>
