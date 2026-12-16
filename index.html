@@ -177,8 +177,19 @@ const chords=[[220,262,330],[175,220,262],[196,262,330],[165,208,247]],mel=[[659
 function nz(dur,type,f0,f1,v,d=1,t=A?A.currentTime:0){if(!A)return;const s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s.buffer=NB;fl.type=type;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(v*d,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl);fl.connect(g);g.connect(sfx);s.start(t,R());s.stop(t+dur)}
 function tone(f0,f1,dur,v,type='sine',d=1,t=A?A.currentTime:0){if(!A)return;const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(v*d,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(sfx);o.start(t);o.stop(t+dur)}
 function amb(){if(night<.5){if(R()<.55){const t=A.currentTime;for(let i=0;i<3;i++)tone(3000,4400,.1,.11,'sine',1,t+i*.16)}}else if(R()<.22){const t=A.currentTime;tone(420,820,1.1,.13);tone(820,480,1.2,.14,'sine',1,t+1.1)}if(R()<.12)ambientWind()}
-function music(){if(!A)return;while(nt<A.currentTime+.5){const b=(step>>3)%4,i=step&7,ch=chords[b];pluck(i?ch[ap[i]]:ch[0]/2,nt,i?.3:.45);if(i%2==0){const n=mel[b][i>>1];if(n&&step>=8)whistle(n,nt,.55)}
-if(i%4==0||(P.alert&&i%2==0))tone(120,42,.2,.8,'sine',1,nt);if(i==2||i==6)nz(.14,'highpass',1800,4000,.4,1,nt);nz(.04,'highpass',6000,9000,P.alert?.14:.07,1,nt);if(i==0)amb();nt+=.3;step++}}
+function music(){if(!A)return;while(nt<A.currentTime+.5){const b=(step>>3)%4,i=step&7,ch=chords[b];
+if(!started){
+if(i===0||i===3||i===5)pluck(ch[(i===0?0:i===3?1:2)]/2,nt,.22);
+if(i===0)tone(ch[0]/2,ch[0]/2,.8,.12,'sine',1,nt);
+if(i===2)whistle(mel[b][0],nt,.8);
+if(i===6){nz(.55,'bandpass',380,120,.12,1,nt);tone(82,58,.65,.16,'sine',1,nt)}
+if(i===0&&R()<.45)ambientWind();
+nt+=.48;step++;continue
+}
+pluck(i?ch[ap[i]]:ch[0]/2,nt,i?.3:.45);if(i%2===0){const n=mel[b][i>>1];if(n&&step>=8)whistle(n,nt,.55)}
+if(i%4===0||(P.alert&&i%2===0))tone(120,42,.2,.8,'sine',1,nt);if(i===2||i===6)nz(.14,'highpass',1800,4000,.4,1,nt);nz(.04,'highpass',6000,9000,P.alert?.14:.07,1,nt);if(i===0)amb();nt+=.3;step++}}
+function menuClick(){if(!A)return;const t=A.currentTime;tone(620,880,.075,.16,'triangle',1,t);tone(1240,930,.055,.07,'sine',1,t+.018);nz(.035,'highpass',3200,6500,.08,1,t)}
+function menuStartSting(){if(!A)return;const t=A.currentTime;[220,330,440,660].forEach((f,i)=>tone(f,f*1.5,.75,.19,'triangle',.8,t+i*.075));nz(.7,'lowpass',700,90,.2,1,t);tone(110,55,.55,.3,'sine',1,t+.08)}
 const gun=(dist=0)=>{const d=cl(1-dist/160,.12,1),t=A?A.currentTime:0;
 nz(.42,'lowpass',4200,90,1.25,d,t);nz(.075,'highpass',1500,8500,.85,d,t);
 tone(105,32,.34,.95,'sawtooth',d,t);tone(58,28,.24,.8,'sine',d,t+.012);
@@ -259,7 +270,7 @@ T(0,0,'#d9b36a',6);for(const h of horses)if(Math.hypot(h.x-P.x,h.z-P.z)<150)T(h.
 for(const e of en)if(e.alive&&Math.hypot(e.x-P.x,e.z-P.z)<90)T(e.x,e.z,'#f44',2.5);for(const m of camps)if(!m.done)T(m.x,m.z,'#fa3',4);
 c.fillStyle='#fff';c.beginPath();c.moveTo(48,41);c.lineTo(53,53);c.lineTo(43,53);c.fill()}
 let paused=0,fr=0,last=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(started&&!paused)update(dt);if(A){cg2.gain.value=started?night*.02:0;music()}sky();if(started||!(fr++%20))rd.render(sc,cam)}
-$('go').onclick=()=>{if(started)return;if(!A)initAudio();A.resume();const intro=$('cinema');intro.classList.remove('active');intro.style.display='block';void intro.offsetWidth;intro.classList.add('active');$('go').disabled=true;setTimeout(()=>{started=1;document.body.classList.add('playing');$('ov').style.display='none';$('dustFX').classList.add('active');intro.classList.remove('active');intro.style.display='none';$('go').disabled=false;$('pa').style.display='flex';if(matchMedia('(pointer:fine)').matches)rd.domElement.requestPointerLock();msg('به غرب وحشی خوش آمدی؛ نور نارنجی = اردوگاه راهزن‌ها',3500)},1050)};
+$('go').onclick=()=>{if(started)return;if(!A)initAudio();A.resume();menuStartSting();const intro=$('cinema');intro.classList.remove('active');intro.style.display='block';void intro.offsetWidth;intro.classList.add('active');$('go').disabled=true;setTimeout(()=>{started=1;document.body.classList.add('playing');$('ov').style.display='none';$('dustFX').classList.add('active');intro.classList.remove('active');intro.style.display='none';$('go').disabled=false;$('pa').style.display='flex';if(matchMedia('(pointer:fine)').matches)rd.domElement.requestPointerLock();msg('به غرب وحشی خوش آمدی؛ نور نارنجی = اردوگاه راهزن‌ها',3500)},1050)};
 $('fs').onclick=()=>{const d=document,e=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f){msg('این مرورگر تمام‌صفحه را پشتیبانی نمی‌کند؛ لینک را در مرورگر باز کنید',3500);return}const r=f.call(e);if(r&&r.catch)r.catch(()=>msg('اجازهٔ تمام‌صفحه داده نشد؛ لینک را مستقیم در مرورگر باز کنید',3500))}}catch(x){msg('تمام‌صفحه ممکن نیست',2500)}};addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();rd.setSize(innerWidth,innerHeight)});
 
 // tiny ambient dust motes for the western menu
@@ -277,6 +288,7 @@ for(const[id,key]of[['s1','mus'],['s2','sfx'],['s3','sens']]){const e=$(id);e.va
 const gt=()=>$('s4').textContent='گرافیک: '+(S.gfx?'بالا':'پایین');gt();
 $('s4').onclick=()=>{S.gfx=S.gfx?0:1;gt();rd.setPixelRatio(S.gfx?Math.min(devicePixelRatio,2):1);rd.setSize(innerWidth,innerHeight);sun.castShadow=!!S.gfx;saveS()};
 $('ov').addEventListener('click',()=>{if(!A){initAudio();A.resume()}});
+document.querySelectorAll('#mc button,#set button,#pz button').forEach(b=>b.addEventListener('pointerdown',()=>{if(!A){initAudio()}if(A.state==='suspended')A.resume();menuClick()}));
 (function(){const cv=$('bg'),c=cv.getContext('2d'),dust=[],mesa=[[0,.5,.9],[.9,.35,.5],[1.5,.6,1.1],[2.4,.3,.6],[2.9,.7,.8]];let W,H,G,s,L=1,lt=0;
 const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;G=H*.72;L=W>H*1.3?.52:1;s=Math.min(W*L/6.2,H/4.8)};rs();addEventListener('resize',rs);
 function leg(x,y,ph,L){const a=Math.sin(ph)*.9,b=a-Math.max(0,Math.cos(ph))*1.1,kx=x+Math.sin(a)*L,ky=y+Math.cos(a)*L;c.beginPath();c.moveTo(x,y);c.lineTo(kx,ky);c.lineTo(kx+Math.sin(b)*L,ky+Math.cos(b)*L);c.stroke()}
