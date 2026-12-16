@@ -61,7 +61,7 @@ body:not(.playing) #hp,body:not(.playing) #st,body:not(.playing) #ob,body:not(.p
 </div>
 <div id="sp"></div>
 <div id="pz"><h2>⏸ توقف</h2><button id="pre">ادامه بازی</button><button id="pso">تنظیمات</button><button id="pmn">منوی اصلی</button></div>
-<div id="ov"><canvas id="bg"></canvas><div id="cinema"><div class="letter top"></div><div class="letter bottom"></div><div class="stamp">THE WILD WEST</div></div><div id="mc"><div><h1>غرب وحشی</h1><div class="tg">شهر بزرگ · اسب‌های وحشی · اردوگاه راهزن‌ها</div></div><div><button id="go">شروع بازی</button><br><button id="so">تنظیمات</button></div></div>
+<div id="ov"><canvas id="bg"></canvas><div id="cinema"><div class="letter top"></div><div class="letter bottom"></div><div class="stamp">THE WILD WEST</div></div><div id="mc"><div><h1>غرب وحشی</h1><div class="tg">شهر بزرگ · اسب‌های وحشی · اردوگاه راهزن‌ها</div></div><div><button id="go">شروع بازی</button><br><button id="so">تنظیمات</button><br><button id="downloadHTML">دریافت فایل HTML</button></div></div>
 </div><div id="dustFX"></div>
 <div id="set"><div class="pn"><h2 style="margin:0;color:var(--ac)">تنظیمات</h2>
 <label>موسیقی<input id="s1" type="range" min="0" max="1" step=".05"></label>
@@ -265,7 +265,7 @@ addEventListener('keydown',e=>{if(started&&(e.key=='p'||e.key=='P'||e.key=='Esca
 document.addEventListener('pointerlockchange',()=>{if(started&&!paused&&!document.pointerLockElement&&matchMedia('(pointer:fine)').matches)setPause(1)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(1)});
 const saveS=()=>{try{localStorage.setItem('ww',JSON.stringify(S))}catch(e){}};
-$('so').onclick=()=>$('set').style.display='flex';$('sb2').onclick=()=>$('set').style.display='none';
+$('downloadHTML').onclick=()=>{try{const copy=document.documentElement.cloneNode(true);const btn=copy.querySelector('#downloadHTML');if(btn)btn.remove();const html='<!DOCTYPE html>\\n'+copy.outerHTML;const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Gharb.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);msg('فایل HTML آماده شد و دانلود شد',2500)}catch(e){msg('دانلود فایل انجام نشد',2500)}};$('so').onclick=()=>$('set').style.display='flex';$('sb2').onclick=()=>$('set').style.display='none';
 for(const[id,key]of[['s1','mus'],['s2','sfx'],['s3','sens']]){const e=$(id);e.value=S[key];e.oninput=()=>{S[key]=+e.value;if(mus)mus.gain.value=S.mus;if(sfx)sfx.gain.value=S.sfx;saveS()}}
 const gt=()=>$('s4').textContent='گرافیک: '+(S.gfx?'بالا':'پایین');gt();
 $('s4').onclick=()=>{S.gfx=S.gfx?0:1;gt();rd.setPixelRatio(S.gfx?Math.min(devicePixelRatio,2):1);rd.setSize(innerWidth,innerHeight);sun.castShadow=!!S.gfx;saveS()};
